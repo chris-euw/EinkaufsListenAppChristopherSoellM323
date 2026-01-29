@@ -1,0 +1,9 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: einkaufslistedb-db
+    environment:
+      MYSQL_DATABASE: einkaufsliste
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
