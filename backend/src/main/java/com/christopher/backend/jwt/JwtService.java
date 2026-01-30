@@ -18,9 +18,6 @@ public class JwtService {
 
     private final SecretKey key = Keys.hmacShaKeyFor(SECRET.getBytes());
 
-    /**
-     * JWT erzeugen
-     */
     public String generateToken(String username) {
         return Jwts.builder()
                 .subject(username)

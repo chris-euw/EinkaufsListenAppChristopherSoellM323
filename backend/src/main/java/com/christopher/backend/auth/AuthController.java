@@ -1,9 +1,10 @@
 package com.christopher.backend.auth;
 
-
 import com.christopher.backend.auth.dto.LoginRequest;
 import com.christopher.backend.auth.dto.LoginResponse;
 import com.christopher.backend.auth.dto.RegisterRequest;
+import com.christopher.backend.error.BadRequestException;
+import com.christopher.backend.error.ConflictException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,13 +20,10 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
-        try {
-            String token = authService.login(request);
-            return ResponseEntity.ok(new LoginResponse(token));
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+    public LoginResponse login(@RequestBody LoginRequest request) {
+        // IllegalArgumentException → GlobalExceptionHandler → 400
+        String token = authService.login(request);
+        return new LoginResponse(token);
     }
 
     @PostMapping("/register")
@@ -34,7 +32,10 @@ public class AuthController {
             authService.register(request);
             return ResponseEntity.status(HttpStatus.CREATED).build();
         } catch (IllegalArgumentException ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+            if (ex.getMessage() != null && ex.getMessage().toLowerCase().contains("exists")) {
+                throw new ConflictException(ex.getMessage());
+            }
+            throw new BadRequestException(ex.getMessage());
         }
     }
 }
