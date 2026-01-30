@@ -44,6 +44,10 @@ public class GlobalExceptionHandler {
     // Fallback: z.B. IllegalArgumentException
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiError> handleIllegalArgument(IllegalArgumentException ex, HttpServletRequest req) {
+        String msg = ex.getMessage() == null ? "" : ex.getMessage().toLowerCase();
+        if (msg.contains("invalid credentials")) {
+            return build(HttpStatus.UNAUTHORIZED, ex.getMessage(), req);
+        }
         return build(HttpStatus.BAD_REQUEST, ex.getMessage(), req);
     }
 
