@@ -30,7 +30,7 @@ public class AuthService {
         UserDetails user = userService.loadUserByUsername(request.getUsername());
 
         if (!encoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid credentials");
+            throw new IllegalArgumentException("Invalid credentials");
         }
 
         return jwtService.generateToken(user.getUsername());
